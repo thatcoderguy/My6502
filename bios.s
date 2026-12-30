@@ -60,10 +60,10 @@ MONCOUT:
 CHROUT:
   PHA
   STA ACIA_DATA
-  LDA #$FF
-@tx_delay:
-  DEC
-  BNE @tx_delay
+@tx_wait:
+  LDA ACIA_STATUS
+  AND #$10        ; transmit register empty?
+  BEQ @tx_wait
   PLA
   RTS
 

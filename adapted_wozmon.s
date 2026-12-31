@@ -26,12 +26,11 @@ IN              = $0200         ;  Input buffer to $027F
 ; ACIA_CTRL       = $5003         ;  control register
 
 RESET:          CLD             ; Clear decimal arithmetic mode.
-                JSR INIT_BUFFER ; initialize the string buffer
                 CLI
                 LDA #$1F        ; one stop bit, word length 8 bit, receiver baud rate same, 19200 baud rate
                 STA ACIA_CTRL
                 ; make trick to get rid of 1-line code (LDY, 0B->8B)
-                LDY #$89        ; parity mode disable, not use echo mode, disable interrupt, IRQB enable, data terminal ready although we don't use it
+                LDY #$8B        ; parity mode disable, not use echo mode, disable interrupt, IRQB disable, data terminal ready although we don't use it
                 STY ACIA_CMD
 
 NOTCR:          CMP #$80        ; Backspace key?
@@ -53,9 +52,14 @@ GETLINE:        LDA #$0D        ; Send CR.
 BACKSPACE:      DEY             ; Back up text index.
                 BMI GETLINE     ; Beyond start of line, reinitialize.
 
-NEXTCHAR:       JSR CHRIN       ; check input that we need to read exists
-                BCC NEXTCHAR    ; if not, looping
+NEXTCHAR:       LDA ACIA_STATUS ; Check status.
+                AND #$08        ; Key ready?
+                BEQ NEXTCHAR    ; Loop until ready
+                ; we change this B7 always 1 to 0, so we need to change all keyboard values, that is -8 for all of MSB value
+                ; we can do this more programmer-freindly code, but our 1st goal is keep this code in same amount of original code.
+                LDA ACIA_DATA   ; Load character. B7 will be '0'.
                 STA IN,Y        ; Add to text buffer.
+                JSR ECHO        ; Display character.
                 CMP #$0D        ; CR?
                 BNE NOTCR       ; No.
 

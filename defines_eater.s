@@ -13,11 +13,10 @@ CONFIG_2A := 1
 CONFIG_SCRTCH_ORDER := 2 ; just follow the setting of cbm2
 
 ;;; zero page ;;;
-ZP_START0 = $00 ; 2 variables, 2-bytes (for READ_PTR, WRITE_PTR)
-ZP_START1 = $02 ; 4 variables, 10-bytes
-ZP_START2 = $0C ; 5 variables, 6-bytes and also input buffer exists(give it $50)
-ZP_START3 = $62 ; 10 variables, at most 11-bytes
-ZP_START4 = $6D
+ZP_START1 = $00 ; 4 variables, 10-bytes
+ZP_START2 = $0A ; 5 variables, 6-bytes and also input buffer exists(give it $50)
+ZP_START3 = $60 ; 10 variables, at most 11-bytes
+ZP_START4 = $6B
 
 ;;; extra/override ZP variables ;;;
 ; CURDVC			:= $000E
